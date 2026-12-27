@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from app.schemas.chat import ChatRequest
+from app.api.routes import chat
+
 
 app = FastAPI(
     title="AI Banking Support Assistant",
@@ -7,21 +8,17 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.include_router(
+    chat.router,
+    prefix="/api/v1",
+    tags=["Chat"]
+)
 
-@app.get("/health")
+@app.get("/health", tags=["Health"])
 def health_check():
     return {
         "status": "healthy",
         "application": "AI Banking Support Assistant",
         "version": "1.0.0"
-    }
-
-
-@app.post("/api/v1/chat")
-def create_chat(request: ChatRequest):
-    return {
-        "customer_id": request.customer_id,
-        "message": request.message,
-        "status": request.status
     }
 
