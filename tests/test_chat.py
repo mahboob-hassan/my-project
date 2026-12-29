@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from app.main import app
+from app.schemas.chat_response import ChatResponse
 
 client = TestClient(app)
 
@@ -16,9 +17,9 @@ def test_valid_chat_request():
     response = client.post(URL, json=data)
     assert response.status_code == 200
 
-def test_empty_cusId():
-    playload = {**data, "customer_id": ""}
-    response = client.post(URL, json=playload)
+def test_empty_cus_id():
+    payload = {**data, "customer_id": ""}
+    response = client.post(URL, json=payload)
     assert response.status_code == 422
 
 def test_empty_message():
@@ -37,3 +38,35 @@ def test_max_chars_exceed():
     response = client.post(URL, json=payload)
     assert response.status_code == 422
     assert len(payload["message"]) > 1000
+
+def test_message_at_max_length():
+    payload = {**data, "message": "a" * 1000}
+    print(f"\nMessage length: {len(payload['message'])}")
+    response = client.post(URL, json=payload)
+    assert response.status_code == 200
+    assert len(payload["message"]) == 1000
+
+def test_missing_customer_id():
+    payload = data.copy()
+    payload.pop("customer_id")
+    response = client.post(URL, json=payload)
+    assert response.status_code == 422
+
+def test_missing_message():
+    payload = data.copy()
+    payload.pop("message")
+
+    response = client.post(URL, json=payload)
+
+    assert response.status_code == 422
+
+def test_chat_response_structure():
+    payload = data.copy()
+    response = client.post(URL, json=payload)
+    res_data = ChatResponse.model_validate(response.json())
+
+    assert response.status_code == 200
+    assert res_data.customer_id == "cus-3456"
+    assert res_data.message == "this is message"
+    assert res_data.status == "received"
+

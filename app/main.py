@@ -15,7 +15,7 @@ app.include_router(
 )
 
 @app.get("/health", tags=["Health"])
-def health_check():
+def health_check() -> dict[str, str]:
     return {
         "status": "healthy",
         "application": "AI Banking Support Assistant",

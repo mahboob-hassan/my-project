@@ -1,9 +1,10 @@
-from app.schemas.chat import ChatRequest
+from app.schemas.chat_request import ChatRequest
+from app.schemas.chat_response import ChatResponse
 
 
-def process_chat(request: ChatRequest) -> dict:
-    return {
-        "customer_id": request.customer_id,
-        "message": request.message,
-        "status": "received"
-    }
+def process_chat(request: ChatRequest) -> ChatResponse:
+    return ChatResponse(
+        customer_id=request.customer_id,
+        message=request.message,
+        status="received"
+    )
